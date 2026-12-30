@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="lo" data-theme="celestial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070e" id="theme-color-meta" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f4cc7e' stroke-width='3' stroke-dasharray='92 22'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23f4cc7e'/%3E%3C/svg%3E" />
+  <title>CHRONO — ນັບຖອຍຫຼັງສູ່ປີໃໝ່</title>
+  <meta name="description" content="ໜ້າຈໍນັບຖອຍຫຼັງສູ່ປີໃໝ່ແບບທັນສະໄໝ ພ້ອມສະຖິຕິປະຈຳປີ, ເຂດເວລາທົ່ວໂລກ, ບັ້ງໄຟດອກ ແລະ ໂຄມໄຟຄຳອວຍພອນ." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Lao:wght@300;400;500;600;700;800&family=Noto+Serif+Lao:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Generative Canvas (Stars, Aurora, Lanterns, Fireworks) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div class="noise-grain" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Control Bar -->
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <span class="emblem-ring"></span>
+        <span class="emblem-core"></span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CHRONO</span>
+        <span class="brand-sub" id="brand-horizon">2026 &rarr; 2027</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="live-pill" id="live-status-pill" title="ໂມງເວລາຈິງ">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="active-tz-label">ເວລາທ້ອງຖິ່ນ</span>
+        <span class="pill-sep" aria-hidden="true">&middot;</span>
+        <span id="live-clock-readout" class="mono">--:--:--</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions" role="toolbar" aria-label="ເຄື່ອງມືຄວບຄຸມ">
+      <button class="lang-btn" id="btn-lang" title="ປ່ຽນພາສາ (L)" aria-label="Switch language">
+        <span id="btn-lang-label">EN</span>
+      </button>
+
+      <div class="theme-switcher" role="group" aria-label="ເລືອກສີພື້ນຫຼັງ">
+        <button class="theme-dot is-active" data-theme-pick="celestial" title="ທອງດາລາສາດ (T)" aria-label="ທອງດາລາສາດ" aria-pressed="true"></button>
+        <button class="theme-dot" data-theme-pick="aurora" title="ແສງເໜືອ (T)" aria-label="ແສງເໜືອ" aria-pressed="false"></button>
+        <button class="theme-dot" data-theme-pick="solar" title="ແປວສຸລິຍະ (T)" aria-label="ແປວສຸລິຍະ" aria-pressed="false"></button>
+        <button class="theme-dot" data-theme-pick="frost" title="ນ້ຳກ້ອນສະຫວ່າງ (T)" aria-label="ນ້ຳກ້ອນສະຫວ່າງ" aria-pressed="false"></button>
+      </div>
+
+      <button class="icon-btn" id="btn-sound" title="ເປີດ/ປິດສຽງ (M)" aria-label="ເປີດ ຫຼື ປິດສຽງ" aria-pressed="false">
+        <svg class="icon icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg class="icon icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="btn-zen" title="ໂໝດສະຫງົບ (Z)" aria-label="ເປີດ ຫຼື ປິດໂໝດສະຫງົບ" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+      </button>
+
+      <button class="pill-btn accent-btn" id="btn-simulate" title="ທົດລອງນັບຖອຍຫຼັງ 10 ວິນາທີສຸດທ້າຍ (P)">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span id="btn-simulate-label">ທົດລອງ 10ວິ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage" id="main-stage">
+    <!-- Hero Countdown Section -->
+    <section class="hero" aria-label="ນັບຖອຍຫຼັງສູ່ປີໃໝ່">
+      <!-- Decorative Astronomical Orbit Halo -->
+      <div class="hero-orbit-halo" aria-hidden="true">
+        <svg class="orbit-svg" viewBox="0 0 800 800">
+          <defs>
+            <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.45" />
+              <stop offset="50%" stop-color="var(--accent-2)" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.3" />
+            </linearGradient>
+          </defs>
+          <circle cx="400" cy="400" r="365" class="orbit-ring orbit-ring-outer" />
+          <circle cx="400" cy="400" r="295" class="orbit-ring orbit-ring-inner" />
+          <circle cx="400" cy="400" r="365" class="orbit-progress-arc" id="hero-orbit-arc" />
+        </svg>
+      </div>
+
+      <!-- Hero Title Block -->
+      <div class="hero-eyebrow">
+        <span class="eyebrow-line" aria-hidden="true"></span>
+        <span class="eyebrow-text" id="hero-eyebrow-text">
+          <span id="eyebrow-prefix">ນັບຖອຍຫຼັງສູ່ຊ່ວງສຸດທ້າຍຂອງປີ</span>
+          <strong id="current-year-span">2026</strong>
+        </span>
+        <span class="eyebrow-line" aria-hidden="true"></span>
+      </div>
+
+      <h1 class="hero-title" id="hero-title">
+        <span class="title-italic" id="hero-title-prefix">ສູ່ປີໃໝ່</span>
+        <span class="title-year" id="target-year-display">2027</span>
+      </h1>
+
+      <!-- Finale Celebration Banner (hidden until midnight or T-10s end) -->
+      <div class="celebration-banner" id="celebration-banner" hidden aria-live="polite">
+        <div class="celebration-badge" id="celebration-badge">ເຖິງທ່ຽງຄືນແລ້ວ ✦</div>
+        <h2 class="celebration-headline">
+          <span class="celebration-greet" id="celebration-greet">ສະບາຍດີປີໃໝ່</span>
+          <span class="celebration-year-num" id="celebration-year">2027</span>
+        </h2>
+        <p class="celebration-sub" id="celebration-sub">
+          ການເດີນທາງຮອບໃໝ່ເລີ່ມຕົ້ນແລ້ວ. ກົດບ່ອນໃດກໍໄດ້ເທິງທ້ອງຟ້າເພື່ອຈູດບັ້ງໄຟດອກ.
+        </p>
+        <div class="celebration-actions">
+          <button class="pill-btn accent-btn" id="btn-launch-salvo">
+            <span id="btn-salvo-label">ຈູດບັ້ງໄຟດອກຊຸດໃຫຍ່</span>
+          </button>
+          <button class="pill-btn ghost-btn" id="btn-exit-sim">
+            <span id="btn-exit-sim-label">ກັບຄືນສູ່ການນັບຖອຍຫຼັງ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Monumental 3D Split-Flap Countdown Grid -->
+      <div class="countdown-grid" id="countdown-grid" role="timer" aria-label="ເວລາທີ່ເຫຼືອກ່ອນປີໃໝ່">
+        <!-- Days -->
+        <article class="unit-card" data-unit="days">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="unit-header">
+            <span class="unit-index mono">01</span>
+            <span class="unit-label" id="label-days">ມື້</span>
+          </div>
+          <div class="digits-row" id="digits-days"></div>
+          <div class="unit-meter" aria-hidden="true">
+            <div class="unit-meter-fill" id="meter-days"></div>
+          </div>
+          <div class="unit-meta mono" id="meta-days">ຈາກ 365 ມື້</div>
+        </article>
+
+        <div class="unit-colon" aria-hidden="true">
+          <span></span><span></span>
+        </div>
+
+        <!-- Hours -->
+        <article class="unit-card" data-unit="hours">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="unit-header">
+            <span class="unit-index mono">02</span>
+            <span class="unit-label" id="label-hours">ຊົ່ວໂມງ</span>
+          </div>
+          <div class="digits-row" id="digits-hours"></div>
+          <div class="unit-meter" aria-hidden="true">
+            <div class="unit-meter-fill" id="meter-hours"></div>
+          </div>
+          <div class="unit-meta mono" id="meta-hours">ຮອບ 24 ຊົ່ວໂມງ</div>
+        </article>
+
+        <div class="unit-colon" aria-hidden="true">
+          <span></span><span></span>
+        </div>
+
+        <!-- Minutes -->
+        <article class="unit-card" data-unit="minutes">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="unit-header">
+            <span class="unit-index mono">03</span>
+            <span class="unit-label" id="label-minutes">ນາທີ</span>
+          </div>
+          <div class="digits-row" id="digits-minutes"></div>
+          <div class="unit-meter" aria-hidden="true">
+            <div class="unit-meter-fill" id="meter-minutes"></div>
+          </div>
+          <div class="unit-meta mono" id="meta-minutes">ຮອບ 60 ນາທີ</div>
+        </article>
+
+        <div class="unit-colon" aria-hidden="true">
+          <span></span><span></span>
+        </div>
+
+        <!-- Seconds -->
+        <article class="unit-card is-seconds" data-unit="seconds">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="unit-header">
+            <span class="unit-index mono">04</span>
+            <span class="unit-label" id="label-seconds">ວິນາທີ</span>
+          </div>
+          <div class="digits-row" id="digits-seconds"></div>
+          <div class="unit-meter" aria-hidden="true">
+            <div class="unit-meter-fill" id="meter-seconds"></div>
+          </div>
+          <div class="unit-meta mono">
+            <span class="ms-dot" aria-hidden="true"></span>
+            <span id="ms-readout">.000</span><span id="ms-unit"> ວິ</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Precision Sub-Bar: Target Moment + Quick Actions -->
+      <div class="hero-telemetry-strip">
+        <div class="telemetry-item">
+          <span class="telemetry-k" id="tk-target">ເປົ້າໝາຍປີໃໝ່</span>
+          <span class="telemetry-v mono" id="target-date-readout">1 ມ.ກ. 2027 · 00:00:00</span>
+        </div>
+        <div class="telemetry-divider" aria-hidden="true"></div>
+        <div class="telemetry-item">
+          <span class="telemetry-k" id="tk-complete">ຜ່ານໄປແລ້ວ</span>
+          <span class="telemetry-v mono accent-text" id="hero-pct-readout">99.0000%</span>
+        </div>
+        <div class="telemetry-divider" aria-hidden="true"></div>
+        <div class="telemetry-item">
+          <span class="telemetry-k" id="tk-sky">ທ້ອງຟ້າບັ້ງໄຟ</span>
+          <button class="inline-spark-btn" id="btn-spark-now">
+            <span id="btn-spark-label">ຈູດບັ້ງໄຟ</span>
+            <kbd>Space</kbd>
+          </button>
+        </div>
+        <div class="telemetry-divider" aria-hidden="true"></div>
+        <div class="telemetry-item">
+          <button class="inline-spark-btn" id="btn-jump-cartoon">
+            <span id="btn-jump-cartoon-label">🎬 ກາຕູນ 2026→2027</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Act Interactive Cartoon Show Stage (2026 -> 2027) -->
+    <section class="cartoon-section" id="cartoon-theater" aria-label="ກາຕູນອະນິເມຊັນ 2026 ສູ່ 2027">
+      <article class="cartoon-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <header class="cartoon-head">
+          <div class="cartoon-head-text">
+            <p class="bento-kicker" id="cartoon-kicker">ກາຕູນອະນິເມຊັນສັ້ນ · 2026 → 2027</p>
+            <h2 class="cartoon-title" id="cartoon-title">ລາກ່ອນເລກ 6... ຍິນດີຕ້ອນຮັບເລກ 7! 🎬</h2>
+          </div>
+          <div class="cartoon-head-actions">
+            <button type="button" class="bento-chip action-chip" id="btn-cartoon-sound" aria-pressed="false">
+              <span id="btn-cartoon-sound-label">🔇 ເປີດສຽງກາຕູນ</span>
+            </button>
+            <button type="button" class="bento-chip action-chip" id="btn-cartoon-expand" aria-pressed="false">
+              <span id="btn-cartoon-expand-label">⛶ ຂະຫຍາຍເຕັມຈໍ</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="cartoon-viewport" id="cartoon-viewport">
+          <canvas id="cartoon-canvas" aria-label="ພາບກາຕູນເລກ 2 0 2 6 ແລະ 7"></canvas>
+        </div>
+
+        <div class="cartoon-subtitle-bar">
+          <span class="subtitle-dot" aria-hidden="true"></span>
+          <p class="cartoon-subtitle" id="cartoon-subtitle">2, 0, 2 ແລະ 6 ເດີນທາງມາຮ່ວມກັນຕະຫຼອດທັງປີ 2026...</p>
+        </div>
+
+        <div class="cartoon-controls">
+          <div class="cartoon-transport">
+            <button type="button" class="cartoon-ctrl-btn is-primary" id="btn-cartoon-play" aria-label="ຫຼິ້ນ ຫຼື ຢຸດຊົ່ວຄາວ">
+              <span id="btn-cartoon-play-label">⏸ ຢຸດ</span>
+            </button>
+            <button type="button" class="cartoon-ctrl-btn" id="btn-cartoon-replay" aria-label="ເລີ່ມໃໝ່">
+              <span id="btn-cartoon-replay-label">↻ ເບິ່ງໃໝ່</span>
+            </button>
+            <button type="button" class="cartoon-ctrl-btn is-active" id="btn-cartoon-loop" aria-pressed="true">
+              <span id="btn-cartoon-loop-label">🔁 ວົນຊ້ຳ</span>
+            </button>
+            <div class="cartoon-scrubber-wrap">
+              <input type="range" id="cartoon-scrubber" class="cartoon-scrubber" min="0" max="24" step="0.05" value="0" aria-label="ເລື່ອນເວລາກາຕູນ" />
+              <span class="cartoon-time mono" id="cartoon-time">00:00 / 00:24</span>
+            </div>
+          </div>
+
+          <div class="cartoon-chapters" id="cartoon-chapters" role="tablist" aria-label="ເລືອກສາກກາຕູນ"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bento Telemetry Dashboard (Hidden in Zen Mode) -->
+    <section class="bento-grid" id="bento-dashboard" aria-label="ສະຖິຕິປະຈຳປີ ແລະ ເຄື່ອງມືໂຕ້ຕອບ">
+      <!-- Card 1: Year Progress & 12-Month Mosaic -->
+      <article class="bento-card card-progress">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <header class="bento-head">
+          <div>
+            <p class="bento-kicker" id="kicker-progress">ສະຖິຕິປະຈຳປີ</p>
+            <h2 class="bento-title"><span id="title-progress-prefix">ການເດີນທາງປີ </span><span id="progress-year-title">2026</span><span id="title-progress-suffix"></span></h2>
+          </div>
+          <span class="bento-chip mono" id="day-of-year-chip">ມື້ທີ 364 / 365</span>
+        </header>
+
+        <div class="progress-body">
+          <div class="radial-gauge-wrap">
+            <svg class="radial-gauge" viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="56" class="gauge-track" />
+              <circle cx="70" cy="70" r="56" class="gauge-fill" id="year-gauge-arc" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value mono" id="gauge-pct-major">99.6%</span>
+              <span class="gauge-sub" id="gauge-pct-minor">ຜ່ານໄປແລ້ວ</span>
+            </div>
+          </div>
+
+          <div class="progress-stats">
+            <div class="stat-row">
+              <span class="stat-label" id="lbl-rem-hours">ຊົ່ວໂມງທີ່ເຫຼືອ</span>
+              <span class="stat-val mono" id="stat-rem-hours">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" id="lbl-rem-mins">ນາທີທີ່ເຫຼືອ</span>
+              <span class="stat-val mono" id="stat-rem-mins">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" id="lbl-rem-secs">ວິນາທີທີ່ເຫຼືອ</span>
+              <span class="stat-val mono" id="stat-rem-secs">--</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label" id="lbl-heartbeats">ຈັງຫວະຫົວໃຈ (~72/ນາທີ)</span>
+              <span class="stat-val mono" id="stat-heartbeats">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="months-section">
+          <div class="months-header">
+            <span class="months-caption" id="months-arc-label">ຄວາມຄືບໜ້າ 12 ເດືອນ</span>
+            <span class="months-caption mono" id="quarter-label">ໄຕມາດ 4 · ໂຄ້ງສຸດທ້າຍ</span>
+          </div>
+          <div class="months-grid" id="months-mosaic" aria-label="ຄວາມຄືບໜ້າແຕ່ລະເດືອນ"></div>
+        </div>
+      </article>
+
+      <!-- Card 2: Global Midnight Wave -->
+      <article class="bento-card card-world">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <header class="bento-head">
+          <div>
+            <p class="bento-kicker" id="kicker-world">ເຂດເວລາທົ່ວໂລກ</p>
+            <h2 class="bento-title" id="title-world">ຄື້ນທ່ຽງຄືນທົ່ວໂລກ</h2>
+          </div>
+          <button class="bento-chip action-chip" id="btn-reset-local" title="ກັບຄືນສູ່ເວລາທ້ອງຖິ່ນ">
+            ເວລາທ້ອງຖິ່ນ
+          </button>
+        </header>
+
+        <p class="bento-desc" id="desc-world">
+          ເລືອກເມືອງໃດກໍໄດ້ເພື່ອປັບໂມງນັບຖອຍຫຼັງໃຫ້ກົງກັບທ່ຽງຄືນປີໃໝ່ຂອງເມືອງນັ້ນ.
+        </p>
+
+        <div class="world-list" id="world-city-list" role="listbox" aria-label="ເຂດເວລາທົ່ວໂລກ"></div>
+      </article>
+
+      <!-- Card 3: Wish Lanterns / Time Capsule -->
+      <article class="bento-card card-capsule">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <header class="bento-head">
+          <div>
+            <p class="bento-kicker" id="kicker-capsule">ແຄັບຊູນແຫ່ງການເວລາ</p>
+            <h2 class="bento-title"><span id="title-capsule-prefix">ໂຄມໄຟຄຳອວຍພອນ </span><span id="capsule-year-title">2027</span></h2>
+          </div>
+          <span class="bento-chip mono" id="wish-count-chip">0 ດວງ</span>
+        </header>
+
+        <p class="bento-desc" id="desc-capsule">
+          ຂຽນຄຳອະທິຖານ ຫຼື ເປົ້າໝາຍສຳລັບປີໃໝ່ ແລ້ວປ່ອຍໂຄມໄຟລອຍຂຶ້ນສູ່ທ້ອງຟ້າ.
+        </p>
+
+        <form class="wish-form" id="wish-form" autocomplete="off">
+          <input
+            type="text"
+            id="wish-input"
+            class="wish-input"
+            maxlength="90"
+            placeholder="ຂຽນຄຳອະທິຖານສຳລັບປີໃໝ່..."
+            aria-label="ຂຽນຄຳອະທິຖານສຳລັບປີໃໝ່"
+          />
+          <button type="submit" class="wish-submit" aria-label="ປ່ອຍໂຄມໄຟ">
+            <span id="btn-wish-submit-label">ປ່ອຍໂຄມ</span>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5"></path>
+              <path d="M5 12l7-7 7 7"></path>
+            </svg>
+          </button>
+        </form>
+
+        <ul class="wish-list" id="wish-list" aria-label="ລາຍການຄຳອະທິຖານ"></ul>
+      </article>
+    </section>
+  </main>
+
+  <!-- Subtle Footer & Keyboard Shortcuts -->
+  <footer class="footer-bar">
+    <div class="shortcut-hints" aria-label="ປຸ່ມລັດແປ້ນພິມ">
+      <span><kbd>Space</kbd> <em id="sc-firework">ບັ້ງໄຟດອກ</em></span>
+      <span><kbd>P</kbd> <em id="sc-preview">ທົດລອງ 10ວິ</em></span>
+      <span><kbd>T</kbd> <em id="sc-theme">ປ່ຽນສີ</em></span>
+      <span><kbd>M</kbd> <em id="sc-sound">ສຽງ</em></span>
+      <span><kbd>Z</kbd> <em id="sc-zen">ໂໝດສະຫງົບ</em></span>
+      <span><kbd>L</kbd> <em id="sc-lang">ພາສາ</em></span>
+    </div>
+    <div class="footer-credit mono" id="footer-credit">
+      ກົດບ່ອນໃດກໍໄດ້ເທິງທ້ອງຟ້າເພື່ອຈູດບັ້ງໄຟດອກ
+    </div>
+  </footer>
+
+  <!-- Exit Zen Floating Pill (visible only in Zen mode) -->
+  <button class="zen-exit-pill" id="btn-zen-exit" aria-label="ອອກຈາກໂໝດສະຫງົບ">
+    <span id="btn-zen-exit-label">ອອກຈາກໂໝດສະຫງົບ</span>
+    <kbd>Z</kbd>
+  </button>
+
+  <script defer src="audio.js"></script>
+  <script defer src="fx.js"></script>
+  <script defer src="cartoon.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
